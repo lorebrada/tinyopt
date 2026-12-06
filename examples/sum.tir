@@ -1,0 +1,19 @@
+# Sum of 1..n, with an unused running product that dead code elimination
+# removes together with the instruction that updates it inside the loop.
+fn sum(n) {
+entry:
+  i = copy 1
+  s = copy 0
+  p = copy 1
+  br head
+head:
+  c = le i, n
+  cbr c, body, exit
+body:
+  s = add s, i
+  p = mul p, i
+  i = add i, 1
+  br head
+exit:
+  ret s
+}

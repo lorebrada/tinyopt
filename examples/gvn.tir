@@ -1,0 +1,23 @@
+# Value numbering sees that x, y and z are the same value: y because addition
+# commutes, z because x is computed in a block that dominates it. Then
+# s = x - x simplifies to 0. The two `mul` instructions in the branches stay:
+# neither branch dominates the other.
+fn f(a, b) {
+entry:
+  x = add a, b
+  y = add b, a
+  c = gt x, 0
+  cbr c, pos, neg
+pos:
+  z = add a, b
+  w = mul z, 2
+  print w
+  br done
+neg:
+  u = mul y, 2
+  print u
+  br done
+done:
+  s = sub x, y
+  ret s
+}

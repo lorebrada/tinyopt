@@ -1,0 +1,16 @@
+[package]
+name = "tinyopt"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "A small SSA optimizer: dominators, SSA construction, SCCP, GVN and DCE, with an interpreter that checks every pass."
+license = "MIT"
+repository = "https://github.com/lorebrada/tinyopt"
+readme = "README.md"
+keywords = ["compiler", "ssa", "optimization", "dataflow"]
+categories = ["compilers"]
+
+[dependencies]
+
+[profile.test]
+opt-level = 1

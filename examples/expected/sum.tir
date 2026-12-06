@@ -1,0 +1,15 @@
+fn sum(n) {
+entry:
+  br head
+head:
+  i.2 = phi [entry: 1], [body: i.3]
+  s.2 = phi [entry: 0], [body: s.3]
+  c.1 = le i.2, n
+  cbr c.1, body, exit
+body:
+  s.3 = add s.2, i.2
+  i.3 = add i.2, 1
+  br head
+exit:
+  ret s.2
+}

@@ -1,0 +1,24 @@
+# `x` is only ever 2 inside a branch on `flag`, and `flag` is always 0.
+# Constant propagation alone sees x = phi(1, 2) and gives up; dead branch
+# elimination alone cannot remove the branch before it knows flag. Sparse
+# conditional constant propagation does both at once and proves r == 42.
+fn f(n) {
+entry:
+  x = copy 1
+  flag = copy 0
+  br head
+head:
+  c = lt n, 10
+  cbr c, body, exit
+body:
+  cbr flag, never, cont
+never:
+  x = copy 2
+  br cont
+cont:
+  n = add n, 1
+  br head
+exit:
+  r = add x, 41
+  ret r
+}

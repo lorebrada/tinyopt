@@ -1,0 +1,14 @@
+fn gcd(a, b) {
+entry:
+  br loop
+loop:
+  a.1 = phi [entry: a], [body: b.1]
+  b.1 = phi [entry: b], [body: t.1]
+  done.1 = eq b.1, 0
+  cbr done.1, exit, body
+body:
+  t.1 = rem a.1, b.1
+  br loop
+exit:
+  ret a.1
+}

@@ -1,0 +1,17 @@
+# Greatest common divisor with Euclid's algorithm.
+# Variables are reassigned freely; `tinyopt` puts the function in SSA form
+# and places phis only where a value really merges: at the loop header.
+fn gcd(a, b) {
+entry:
+  br loop
+loop:
+  done = eq b, 0
+  cbr done, exit, body
+body:
+  t = rem a, b
+  a = copy b
+  b = copy t
+  br loop
+exit:
+  ret a
+}

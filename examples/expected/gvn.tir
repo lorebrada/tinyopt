@@ -1,0 +1,16 @@
+fn f(a, b) {
+entry:
+  x.1 = add a, b
+  c.1 = gt x.1, 0
+  cbr c.1, pos, neg
+pos:
+  w.1 = mul x.1, 2
+  print w.1
+  br done
+neg:
+  u.1 = mul x.1, 2
+  print u.1
+  br done
+done:
+  ret 0
+}
