@@ -165,15 +165,15 @@ pub fn analyze(f: &Function) -> (Vec<Lattice>, Vec<bool>, HashSet<(usize, usize)
                     continue;
                 }
             }
-            for i in 0..f.blocks[to].insts.len() {
-                if f.blocks[to].insts[i].is_phi() {
+            for (i, inst) in f.blocks[to].insts.iter().enumerate() {
+                if inst.is_phi() {
                     a.visit_inst(to, i);
                 }
             }
             if !a.visited[to] {
                 a.visited[to] = true;
-                for i in 0..f.blocks[to].insts.len() {
-                    if !f.blocks[to].insts[i].is_phi() {
+                for (i, inst) in f.blocks[to].insts.iter().enumerate() {
+                    if !inst.is_phi() {
                         a.visit_inst(to, i);
                     }
                 }

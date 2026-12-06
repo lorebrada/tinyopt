@@ -242,14 +242,14 @@ mod tests {
             let cfg = Cfg { succs, preds };
             let dt = DomTree::new(&cfg);
             let reach = cfg.reachable();
-            for a in 0..n {
+            for (a, &reach_a) in reach.iter().enumerate() {
                 let without_a = reachable_without(&cfg, a);
-                for b in 0..n {
-                    if !reach[b] {
+                for (b, (&reach_b, &still_reachable)) in reach.iter().zip(&without_a).enumerate() {
+                    if !reach_b {
                         assert!(!dt.dominates(BlockId(a), BlockId(b)));
                         continue;
                     }
-                    let expected = a == b || (reach[a] && !without_a[b]);
+                    let expected = a == b || (reach_a && !still_reachable);
                     assert_eq!(
                         dt.dominates(BlockId(a), BlockId(b)),
                         expected,

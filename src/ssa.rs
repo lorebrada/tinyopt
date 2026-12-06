@@ -259,11 +259,11 @@ pub fn construct(input: &Function) -> Result<Function, String> {
 
     for (i, (block, term)) in f.blocks.iter().zip(terms).enumerate() {
         let mut insts = Vec::with_capacity(phi_vars[i].len() + bodies[i].len());
-        for k in 0..phi_vars[i].len() {
-            let mut args = std::mem::take(&mut phi_args[i][k]);
+        for (dst, args) in phi_dsts[i].iter().zip(phi_args[i].iter_mut()) {
+            let mut args = std::mem::take(args);
             args.sort_by_key(|(p, _)| *p);
             insts.push(Inst::Phi {
-                dst: phi_dsts[i][k].expect("every reachable block is renamed"),
+                dst: dst.expect("every reachable block is renamed"),
                 args,
             });
         }
