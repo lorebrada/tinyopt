@@ -20,6 +20,8 @@ pub mod gen;
 pub mod gvn;
 pub mod interp;
 pub mod ir;
+pub mod licm;
+pub mod outssa;
 pub mod parse;
 pub mod peephole;
 pub mod pipeline;

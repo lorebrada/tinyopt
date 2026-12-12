@@ -16,6 +16,7 @@ options:
                       Default: ssa, then peephole,sccp,copyprop,gvn,copyprop,
                       dce,simplify repeated until nothing changes.
                       Passes: ssa peephole sccp copyprop gvn dce simplify
+                      licm outssa (not in the default pipeline)
   -r, --run ARGS      run the input and the result on comma-separated
                       integer arguments and report both (on stderr)
   -c, --check N       run the input and the result on N random inputs and

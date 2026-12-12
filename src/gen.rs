@@ -1,11 +1,16 @@
 //! Random program generation for differential testing.
 //!
 //! Programs are built from structured statements (assignments, prints,
-//! if/else and counted loops) and lowered to blocks, so every generated
+//! if/else, swaps and counted loops) and lowered to blocks, so every generated
 //! program terminates and has a reducible CFG. Operands are biased toward
 //! values that tend to break optimizers: 0, -1, `i64::MIN`, `i64::MAX` and
 //! shift amounts near 64. Variables are sometimes read before they are
 //! assigned, to exercise the "reads 0" rule.
+//!
+//! Two shapes are there for out-of-SSA translation. An `if` without `else`
+//! branches straight to its join block, a critical edge. A swap of two
+//! variables inside a loop leaves, after copy propagation, loop phis that read
+//! each other.
 
 use crate::ir::{BinOp, Block, BlockId, Function, Inst, Operand, Terminator, Var};
 
@@ -135,9 +140,23 @@ impl Builder<'_> {
         } else if roll < 62 {
             let arg = self.operand();
             self.emit(Inst::Print { arg });
-        } else if roll < 82 {
+        } else if roll < 80 {
             let cond = self.operand();
             let then_bb = self.new_block("then");
+            if self.rng.chance(30) {
+                // No else: the false edge goes straight to the join.
+                let join = self.new_block("join");
+                self.finish(Terminator::Cbr {
+                    cond,
+                    then_bb: BlockId(then_bb),
+                    else_bb: BlockId(join),
+                });
+                self.cur = then_bb;
+                self.statements(depth + 1);
+                self.finish(Terminator::Br(BlockId(join)));
+                self.cur = join;
+                return;
+            }
             let else_bb = self.new_block("else");
             let join = self.new_block("join");
             self.finish(Terminator::Cbr {
@@ -154,6 +173,29 @@ impl Builder<'_> {
             }
             self.finish(Terminator::Br(BlockId(join)));
             self.cur = join;
+        } else if roll < 86 && self.writable.len() >= 2 {
+            // tmp = x; x = y; y = tmp
+            let x = self.writable[self.rng.below(self.writable.len() as u64) as usize];
+            let y = loop {
+                let y = self.writable[self.rng.below(self.writable.len() as u64) as usize];
+                if y != x {
+                    break y;
+                }
+            };
+            let tmp = self.f.add_var(format!("t{}", self.temps));
+            self.temps += 1;
+            self.emit(Inst::Copy {
+                dst: tmp,
+                src: Operand::Var(x),
+            });
+            self.emit(Inst::Copy {
+                dst: x,
+                src: Operand::Var(y),
+            });
+            self.emit(Inst::Copy {
+                dst: y,
+                src: Operand::Var(tmp),
+            });
         } else if let Some(counter) = self.free_counters.pop() {
             // counter = k; while counter > 0 { body; counter -= 1 }
             let trips = self.rng.below(5) as i64;

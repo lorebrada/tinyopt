@@ -2,7 +2,7 @@
 
 use crate::ir::Function;
 use crate::verify::verify;
-use crate::{copyprop, dce, gvn, peephole, sccp, simplify, ssa};
+use crate::{copyprop, dce, gvn, licm, outssa, peephole, sccp, simplify, ssa};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pass {
@@ -20,10 +20,14 @@ pub enum Pass {
     Dce,
     /// Merge straight-line blocks.
     Simplify,
+    /// Loop-invariant code motion (not in the default pipeline: see `licm`).
+    Licm,
+    /// Replace phis with copies; the result is no longer in SSA form.
+    OutOfSsa,
 }
 
 impl Pass {
-    pub const ALL: [Pass; 7] = [
+    pub const ALL: [Pass; 9] = [
         Pass::Ssa,
         Pass::Peephole,
         Pass::Sccp,
@@ -31,6 +35,8 @@ impl Pass {
         Pass::Gvn,
         Pass::Dce,
         Pass::Simplify,
+        Pass::Licm,
+        Pass::OutOfSsa,
     ];
 
     pub fn name(self) -> &'static str {
@@ -42,6 +48,8 @@ impl Pass {
             Pass::Gvn => "gvn",
             Pass::Dce => "dce",
             Pass::Simplify => "simplify",
+            Pass::Licm => "licm",
+            Pass::OutOfSsa => "outssa",
         }
     }
 
@@ -67,6 +75,8 @@ impl Pass {
             Pass::Gvn => gvn::run(f),
             Pass::Dce => dce::run(f),
             Pass::Simplify => simplify::run(f),
+            Pass::Licm => licm::run(f),
+            Pass::OutOfSsa => outssa::run(f),
         })
     }
 }
@@ -85,14 +95,30 @@ pub const ROUND: [Pass; 7] = [
 /// Convert to SSA and run [`ROUND`] to a fixed point (at most 10 rounds).
 pub fn optimize(f: &Function) -> Result<Function, String> {
     let mut g = ssa::construct(f)?;
+    to_fixed_point(&mut g, &ROUND)?;
+    Ok(g)
+}
+
+/// [`optimize`], then loop-invariant code motion, then the round again to clean
+/// up after it. Unlike `optimize`, the result can execute more instructions than
+/// the input when a loop runs zero times (see [`licm`]).
+pub fn optimize_loops(f: &Function) -> Result<Function, String> {
+    let mut g = optimize(f)?;
+    if Pass::Licm.run(&mut g)? {
+        to_fixed_point(&mut g, &ROUND)?;
+    }
+    Ok(g)
+}
+
+fn to_fixed_point(g: &mut Function, passes: &[Pass]) -> Result<(), String> {
     for _ in 0..10 {
         let mut changed = false;
-        for pass in ROUND {
-            changed |= pass.run(&mut g)?;
+        for pass in passes {
+            changed |= pass.run(g)?;
         }
         if !changed {
             break;
         }
     }
-    Ok(g)
+    Ok(())
 }

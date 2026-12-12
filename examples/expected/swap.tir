@@ -1,0 +1,21 @@
+fn swap(n) {
+entry:
+  n.1 = copy n
+  a.2 = copy 1
+  b.2 = copy 2
+  br head
+head:
+  c.1 = gt n.1, 0
+  cbr c.1, body, exit
+body:
+  n.2 = sub n.1, 1
+  n.1 = copy n.2
+  tmp = copy b.2
+  b.2 = copy a.2
+  a.2 = copy tmp
+  br head
+exit:
+  r.1 = mul a.2, 10
+  r.2 = add r.1, b.2
+  ret r.2
+}

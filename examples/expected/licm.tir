@@ -1,0 +1,19 @@
+fn f(x, y, n) {
+entry:
+  k.1 = copy 0
+  s.1 = copy 0
+  w.1 = add x, y
+  br head
+head:
+  k.2 = phi [entry: k.1], [body: k.3]
+  s.2 = phi [entry: s.1], [body: s.3]
+  c.1 = lt k.2, n
+  cbr c.1, body, exit
+body:
+  p.1 = mul k.2, w.1
+  s.3 = add s.2, p.1
+  k.3 = add k.2, 1
+  br head
+exit:
+  ret s.2
+}

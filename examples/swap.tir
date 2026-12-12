@@ -1,0 +1,21 @@
+# Swaps a and b n times. After copy propagation the loop's two phis read each
+# other, so translating out of SSA has to break a cycle.
+fn swap(n) {
+entry:
+  a = copy 1
+  b = copy 2
+  br head
+head:
+  c = gt n, 0
+  cbr c, body, exit
+body:
+  t = copy a
+  a = copy b
+  b = copy t
+  n = sub n, 1
+  br head
+exit:
+  r = mul a, 10
+  r = add r, b
+  ret r
+}

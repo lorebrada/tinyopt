@@ -1,0 +1,18 @@
+# The sum of k * (x + y) for k from 0 to n - 1. x + y never changes in the loop.
+fn f(x, y, n) {
+entry:
+  k = copy 0
+  s = copy 0
+  br head
+head:
+  c = lt k, n
+  cbr c, body, exit
+body:
+  w = add x, y
+  p = mul k, w
+  s = add s, p
+  k = add k, 1
+  br head
+exit:
+  ret s
+}
